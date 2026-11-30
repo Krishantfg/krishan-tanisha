@@ -101,7 +101,6 @@
       guests: yes ? value('guests') : '',
       arrive: yes ? value('arrive') : '',
       leave: yes ? value('leave') : '',
-      pickup: yes ? value('pickup') : '',
       bring: yes ? value('bring') : '',
       files: []
     };
