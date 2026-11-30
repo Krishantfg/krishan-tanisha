@@ -39,10 +39,12 @@
       <div class="field">
         <label for="name">Your name</label>
         <input id="name" name="name" type="text" autocomplete="name" maxlength="120" required>
+        <p class="err" id="name-err" hidden></p>
       </div>
       <div class="field">
         <label for="phone">WhatsApp number</label>
         <input id="phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="30" required>
+        <p class="err" id="phone-err" hidden></p>
       </div>
       <fieldset class="field">
         <legend>Will you be with us?</legend>
@@ -50,6 +52,7 @@
           <label><input type="radio" name="coming" value="yes"><span>Yes, I will be there</span></label>
           <label><input type="radio" name="coming" value="no"><span>Sorry, I cannot make it</span></label>
         </div>
+        <p class="err" id="coming-err" hidden></p>
       </fieldset>
     </section>
 
@@ -63,10 +66,12 @@
           <div class="field">
             <label for="arrive">Arriving</label>
             <input id="arrive" name="arrive" type="date" min="2027-03-01" max="2027-03-31">
+            <p class="err" id="arrive-err" hidden></p>
           </div>
           <div class="field">
             <label for="leave">Leaving</label>
             <input id="leave" name="leave" type="date" min="2027-03-01" max="2027-03-31">
+            <p class="err" id="leave-err" hidden></p>
           </div>
         </div>
         <div class="field">
@@ -76,6 +81,7 @@
             <span id="upload-text">Add tickets</span>
             <small id="upload-sub">PDF or photo</small>
           </label>
+          <p class="err" id="files-err" hidden></p>
         </div>
       </section>
 
@@ -83,6 +89,7 @@
         <div class="field">
           <label for="wishes">Your wishes for us</label>
           <textarea id="wishes" name="wishes" rows="3" maxlength="1500" required></textarea>
+          <p class="err" id="wishes-err" hidden></p>
         </div>
         <div class="field">
           <label for="gift">Is there a gift of yours you would like to offer at the wedding?</label>
@@ -101,6 +108,7 @@
   <div class="done" id="done" hidden tabindex="-1">
     <p class="done-script" id="done-script"></p>
     <p class="done-text" id="done-text"></p>
+    <p class="done-sign" id="done-sign" hidden>Krishan &amp; Tanisha</p>
   </div>
 </main>
 

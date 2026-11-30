@@ -20,21 +20,86 @@
     var el = form.elements[name];
     return el && el.value ? String(el.value).trim() : '';
   }
+  // The line at the foot of the form, only for a send that did not go through.
   function fail(message) {
     error.textContent = message;
     error.hidden = false;
+  }
+  // The short line under one field. An empty message clears it.
+  function mark(id, message) {
+    var line = document.getElementById(id + '-err');
+    line.textContent = message;
+    line.hidden = !message;
+    var el = id === 'coming' ? choice : document.getElementById(id);
+    if (id !== 'files') el.classList.toggle('bad', !!message);
+    return !message;
+  }
+
+  // A date is fine when it is empty, or a full date inside the month the picker offers.
+  function dateOk(el) {
+    var v = el.validity;
+    return !(v.badInput || v.rangeUnderflow || v.rangeOverflow);
+  }
+  var rules = {
+    name: function () {
+      return /[^\d\s.,'’\-_+()\/]/.test(value('name')) ? '' : 'Please enter your name.';
+    },
+    phone: function () {
+      var phone = value('phone');
+      var digits = phone.replace(/\D/g, '');
+      var ok = /^[\s(]*\+?[\d\s\-().]+$/.test(phone) && digits.length >= 8 && digits.length <= 15;
+      return ok ? '' : 'Please enter a valid mobile number.';
+    },
+    coming: function () {
+      return value('coming') ? '' : 'Please choose one.';
+    },
+    arrive: function () {
+      return dateOk(form.elements.arrive) ? '' : 'Pick a date in March 2027.';
+    },
+    leave: function () {
+      var arrive = form.elements.arrive;
+      var leave = form.elements.leave;
+      if (!dateOk(leave)) return 'Pick a date in March 2027.';
+      if (dateOk(arrive) && arrive.value && leave.value && leave.value < arrive.value) return 'Leaving is before arriving.';
+      return '';
+    },
+    wishes: function () {
+      return value('wishes') ? '' : 'Please write a few words.';
+    }
+  };
+  // Checks the given fields, shows a line under each one that is wrong, and returns the first wrong one.
+  function check(ids) {
+    var first = null;
+    ids.forEach(function (id) {
+      if (!mark(id, rules[id]()) && !first) first = id;
+    });
+    return first;
   }
 
   form.querySelectorAll('input[name="coming"]').forEach(function (radio) {
     radio.addEventListener('change', function () {
       more.hidden = value('coming') !== 'yes';
-      choice.classList.remove('bad');
+      mark('coming', '');
       error.hidden = true;
+      check(['name', 'phone']);
     });
   });
   ['name', 'phone', 'wishes', 'arrive', 'leave'].forEach(function (id) {
-    document.getElementById(id).addEventListener('input', function (e) {
-      e.target.classList.remove('bad');
+    var el = document.getElementById(id);
+    el.addEventListener('input', function () {
+      mark(id, '');
+      if (id === 'arrive') mark('leave', '');
+    });
+  });
+  // A name or number that is filled in but wrong is flagged as soon as the guest leaves the field.
+  ['name', 'phone'].forEach(function (id) {
+    document.getElementById(id).addEventListener('blur', function () {
+      if (value(id)) check([id]);
+    });
+  });
+  ['arrive', 'leave'].forEach(function (id) {
+    document.getElementById(id).addEventListener('change', function () {
+      check(['arrive', 'leave']);
     });
   });
 
@@ -43,12 +108,12 @@
     var list = Array.prototype.slice.call(filesInput.files);
     var problem = '';
     if (list.length > MAX_FILES) {
-      problem = 'Please add up to ' + MAX_FILES + ' files.';
+      problem = 'Up to ' + MAX_FILES + ' files, please.';
       list = list.slice(0, MAX_FILES);
     }
     var tooBig = list.filter(function (f) { return f.size > MAX_BYTES; });
     if (tooBig.length) {
-      problem = tooBig[0].name + ' is over 8 MB. Please add a smaller file or a screenshot.';
+      problem = tooBig[0].name + ' is over 8 MB. Try a screenshot.';
       list = list.filter(function (f) { return f.size <= MAX_BYTES; });
     }
     picked = list;
@@ -59,7 +124,7 @@
       uploadText.textContent = 'Add tickets';
       uploadSub.textContent = 'PDF or photo';
     }
-    if (problem) fail(problem);
+    mark('files', problem);
   });
 
   function readFile(file) {
@@ -74,53 +139,18 @@
     });
   }
 
-  // A date is fine when it is empty, or a full date inside the month the picker offers.
-  function dateOk(el) {
-    var v = el.validity;
-    return !(v.badInput || v.rangeUnderflow || v.rangeOverflow);
-  }
-
-  function check() {
-    var name = value('name');
-    var phone = value('phone');
-    var digits = phone.replace(/\D/g, '');
-    var coming = value('coming');
-    var nameOk = /[^\d\s.,'’\-_+()\/]/.test(name);
-    var phoneOk = /^[\s(]*\+?[\d\s\-().]+$/.test(phone) && digits.length >= 8 && digits.length <= 15;
-    form.elements.name.classList.toggle('bad', !nameOk);
-    form.elements.phone.classList.toggle('bad', !phoneOk);
-    choice.classList.toggle('bad', !coming);
-    if (!nameOk) return { message: 'Please add your name.', el: form.elements.name };
-    if (!phone) return { message: 'Please add your WhatsApp number.', el: form.elements.phone };
-    if (!phoneOk) return { message: 'Please check your WhatsApp number.', el: form.elements.phone };
-    if (!coming) return { message: 'Please tell us if you are coming.', el: form.querySelector('input[name="coming"]') };
-    if (coming === 'yes') {
-      var arrive = form.elements.arrive;
-      var leave = form.elements.leave;
-      var arriveOk = dateOk(arrive);
-      var leaveOk = dateOk(leave);
-      var orderOk = !(arrive.value && leave.value && leave.value < arrive.value);
-      arrive.classList.toggle('bad', !arriveOk);
-      leave.classList.toggle('bad', !leaveOk || (arriveOk && !orderOk));
-      if (!arriveOk) return { message: 'Please pick an arriving date in March 2027.', el: arrive };
-      if (!leaveOk) return { message: 'Please pick a leaving date in March 2027.', el: leave };
-      if (!orderOk) return { message: 'Your leaving date is before your arriving date.', el: leave };
-      var wishes = value('wishes');
-      form.elements.wishes.classList.toggle('bad', !wishes);
-      if (!wishes) return { message: 'Please leave us your wishes.', el: form.elements.wishes };
-    }
-    return null;
-  }
-
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (busy) return;
     error.hidden = true;
 
-    var problem = check();
-    if (problem) {
-      fail(problem.message);
-      problem.el.focus();
+    var ids = ['name', 'phone', 'coming'];
+    if (value('coming') === 'yes') ids = ids.concat(['arrive', 'leave', 'wishes']);
+    var wrong = check(ids);
+    if (wrong) {
+      var el = wrong === 'coming' ? form.querySelector('input[name="coming"]') : document.getElementById(wrong);
+      el.focus({ preventScroll: true });
+      (wrong === 'coming' ? choice : el).closest('.field').scrollIntoView({ block: 'center' });
       return;
     }
 
@@ -157,11 +187,18 @@
       })
       .then(function (out) {
         if (!out || !out.ok) throw new Error((out && out.error) || 'not saved');
-        var first = name.split(/\s+/)[0];
         document.getElementById('done-script').textContent = yes ? 'Thank you' : 'We will miss you';
-        document.getElementById('done-text').textContent = yes
-          ? 'See you in Tiru, ' + first + '.'
-          : 'We will carry your blessings with us. Our home in Tiru is always open to you.';
+        var text = document.getElementById('done-text');
+        if (yes) {
+          var heart = document.createElement('span');
+          heart.className = 'heart';
+          heart.textContent = '\u2665\uFE0E';
+          text.textContent = 'See you in Tiru ';
+          text.appendChild(heart);
+        } else {
+          text.textContent = 'We will carry your blessings with us. Our home in Tiru is always open to you.';
+        }
+        document.getElementById('done-sign').hidden = !yes;
         form.hidden = true;
         var done = document.getElementById('done');
         done.hidden = false;
