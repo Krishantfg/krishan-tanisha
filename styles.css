@@ -85,9 +85,12 @@ input[type="text"], input[type="tel"], input[type="date"], textarea {
   -webkit-appearance: none; appearance: none;
 }
 input[type="date"] { min-height: 45px; }
-textarea { resize: none; }
-input:focus, textarea:focus { border-bottom-color: var(--lotus); }
-input.bad, textarea.bad { border-bottom-color: var(--lotus); }
+textarea {
+  resize: none; margin-top: 10px; padding: 12px 14px;
+  border: 1px solid var(--line); border-radius: 14px;
+}
+input:focus, input.bad { border-bottom-color: var(--lotus); }
+textarea:focus, textarea.bad { border-color: var(--lotus); }
 ::placeholder { color: var(--soft); opacity: 0.75; font-style: italic; }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
 

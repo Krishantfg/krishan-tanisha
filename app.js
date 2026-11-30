@@ -32,7 +32,7 @@
       error.hidden = true;
     });
   });
-  ['name', 'phone', 'wishes'].forEach(function (id) {
+  ['name', 'phone', 'wishes', 'arrive', 'leave'].forEach(function (id) {
     document.getElementById(id).addEventListener('input', function (e) {
       e.target.classList.remove('bad');
     });
@@ -74,17 +74,37 @@
     });
   }
 
+  // A date is fine when it is empty, or a full date inside the month the picker offers.
+  function dateOk(el) {
+    var v = el.validity;
+    return !(v.badInput || v.rangeUnderflow || v.rangeOverflow);
+  }
+
   function check() {
     var name = value('name');
-    var digits = value('phone').replace(/\D/g, '');
+    var phone = value('phone');
+    var digits = phone.replace(/\D/g, '');
     var coming = value('coming');
-    form.elements.name.classList.toggle('bad', !name);
-    form.elements.phone.classList.toggle('bad', digits.length < 8);
+    var nameOk = /[^\d\s.,'’\-_+()\/]/.test(name);
+    var phoneOk = /^[\s(]*\+?[\d\s\-().]+$/.test(phone) && digits.length >= 8 && digits.length <= 15;
+    form.elements.name.classList.toggle('bad', !nameOk);
+    form.elements.phone.classList.toggle('bad', !phoneOk);
     choice.classList.toggle('bad', !coming);
-    if (!name) return { message: 'Please add your name.', el: form.elements.name };
-    if (digits.length < 8) return { message: 'Please add your WhatsApp number.', el: form.elements.phone };
+    if (!nameOk) return { message: 'Please add your name.', el: form.elements.name };
+    if (!phone) return { message: 'Please add your WhatsApp number.', el: form.elements.phone };
+    if (!phoneOk) return { message: 'Please check your WhatsApp number.', el: form.elements.phone };
     if (!coming) return { message: 'Please tell us if you are coming.', el: form.querySelector('input[name="coming"]') };
     if (coming === 'yes') {
+      var arrive = form.elements.arrive;
+      var leave = form.elements.leave;
+      var arriveOk = dateOk(arrive);
+      var leaveOk = dateOk(leave);
+      var orderOk = !(arrive.value && leave.value && leave.value < arrive.value);
+      arrive.classList.toggle('bad', !arriveOk);
+      leave.classList.toggle('bad', !leaveOk || (arriveOk && !orderOk));
+      if (!arriveOk) return { message: 'Please pick an arriving date in March 2027.', el: arrive };
+      if (!leaveOk) return { message: 'Please pick a leaving date in March 2027.', el: leave };
+      if (!orderOk) return { message: 'Your leaving date is before your arriving date.', el: leave };
       var wishes = value('wishes');
       form.elements.wishes.classList.toggle('bad', !wishes);
       if (!wishes) return { message: 'Please leave us your wishes.', el: form.elements.wishes };
