@@ -6,6 +6,7 @@
   --lotus: #bf4d6d;
   --cream: #f2f0d0;
   --mist: #edf2f1;
+  --card: #fdfcf6;
   --ink: #20353f;
   --soft: #4f7f8e;
   --line: rgba(32, 53, 63, 0.24);
@@ -29,7 +30,7 @@ body {
   background: var(--teal);
   color: var(--cream);
   text-align: center;
-  padding: 56px 28px 72px;
+  padding: 56px 24px 100px;
 }
 .art {
   width: min(250px, 66%);
@@ -48,7 +49,7 @@ body {
 }
 .names {
   font-family: "Bodoni Moda", "Didot", serif; font-weight: 500;
-  font-size: clamp(38px, 12vw, 58px); line-height: 1.02; letter-spacing: 0.02em;
+  font-size: clamp(36px, 12vw, 58px); line-height: 1.02; letter-spacing: 0.02em;
   text-transform: uppercase; margin: 0;
 }
 .names .amp {
@@ -66,11 +67,16 @@ body {
 }
 .date { margin: 14px 0 0; font-size: 18px; color: var(--lake); }
 
-/* ---------- form, on the light ground ---------- */
-.sheet { max-width: 520px; margin: 0 auto; padding: 60px 28px 96px; color-scheme: light; }
+/* ---------- form, in cards on the light ground ---------- */
+.sheet { max-width: 552px; margin: 0 auto; padding: 0 16px 96px; color-scheme: light; }
+.card {
+  background: var(--card); border-radius: 22px; padding: 30px 24px 32px; margin: 0 0 16px;
+}
+#rsvp > .card:first-child { margin-top: -40px; position: relative; }
 .field { margin: 0 0 30px; padding: 0; border: 0; min-width: 0; }
+.card > .field:last-child, .card > .row:last-child .field { margin-bottom: 0; }
 .field label, .field legend, .field .q { display: block; font-size: 19px; padding: 0; margin-bottom: 4px; }
-.hint { font-size: 16px; color: var(--soft); font-style: italic; margin: 10px 0 0; }
+.note { font-size: 17px; color: var(--soft); font-style: italic; margin: 2px 0 8px; }
 
 input[type="text"], input[type="tel"], input[type="date"], textarea {
   display: block; width: 100%; min-width: 0; background: transparent; color: var(--ink);
@@ -81,7 +87,7 @@ input[type="text"], input[type="tel"], input[type="date"], textarea {
 input[type="date"] { min-height: 45px; }
 textarea { resize: none; }
 input:focus, textarea:focus { border-bottom-color: var(--lotus); }
-input.bad { border-bottom-color: var(--lotus); }
+input.bad, textarea.bad { border-bottom-color: var(--lotus); }
 ::placeholder { color: var(--soft); opacity: 0.75; font-style: italic; }
 .row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 22px; }
 
@@ -97,17 +103,18 @@ input.bad { border-bottom-color: var(--lotus); }
 .choice.bad span { border-color: var(--lotus); }
 
 .field label.upload {
-  display: block; border: 1px dashed rgba(32, 53, 63, 0.38); border-radius: 14px; padding: 24px 18px;
-  text-align: center; cursor: pointer; font-size: 19px; margin-top: 10px;
+  display: block; position: relative; border: 1px dashed rgba(32, 53, 63, 0.38); border-radius: 14px;
+  padding: 24px 18px; text-align: center; cursor: pointer; font-size: 19px; margin: 10px 0 0;
   overflow-wrap: anywhere;
 }
 .upload input { position: absolute; opacity: 0; width: 1px; height: 1px; }
 .upload:focus-within { border-color: var(--lotus); }
 .upload small { display: block; font-size: 16px; color: var(--soft); font-style: italic; margin-top: 2px; }
 
-.error { color: var(--lotus); font-size: 18px; margin: 0 0 18px; }
+.actions { padding: 12px 8px 0; }
+.error { color: var(--lotus); font-size: 18px; margin: 0 0 16px; text-align: center; }
 .send {
-  width: 100%; margin-top: 6px; padding: 17px 20px; border: 0; border-radius: 999px;
+  display: block; width: 100%; padding: 17px 20px; border: 0; border-radius: 999px;
   background: var(--teal); color: var(--cream);
   font-family: "Bodoni Moda", serif; text-transform: uppercase; letter-spacing: 0.18em; font-size: 15px;
   cursor: pointer; transition: opacity 0.2s;
@@ -115,17 +122,26 @@ input.bad { border-bottom-color: var(--lotus); }
 .send:disabled { opacity: 0.6; cursor: default; }
 .send:focus-visible { outline: 2px solid var(--lotus); outline-offset: 3px; }
 
-.done { text-align: center; padding: 40px 0 60px; outline: none; }
-.done-script { font-family: "Pinyon Script", cursive; color: var(--lotus); font-size: 48px; line-height: 1; margin: 0 0 16px; }
-.done-text { font-size: 22px; margin: 0; }
+.done { text-align: center; padding: 72px 12px 60px; outline: none; }
+.done-script { font-family: "Pinyon Script", cursive; color: var(--lotus); font-size: clamp(38px, 11vw, 48px); line-height: 1.1; margin: 0 0 16px; }
+.done-text { font-size: 22px; margin: 0 auto; max-width: 20em; }
 
 @media (min-width: 760px) {
-  .hero { padding: 80px 28px 96px; }
+  .hero { padding: 80px 28px 124px; }
   .art { width: 280px; }
-  .sheet { padding-top: 80px; }
+  .card { padding: 40px 40px 42px; margin-bottom: 20px; }
 }
-@media (max-width: 340px) {
-  .hero, .sheet { padding-left: 20px; padding-right: 20px; }
+@media (max-width: 440px) {
+  input[type="date"] { font-size: 17px; }
+}
+@media (max-width: 350px) {
+  .hero { padding-left: 16px; padding-right: 16px; }
+  .sheet { padding-left: 10px; padding-right: 10px; }
+  .card { padding: 26px 18px 28px; }
   .row { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .card > .row:last-child .field:first-child { margin-bottom: 30px; }
+  .eyebrow { letter-spacing: 0.22em; }
+  .where .script { font-size: 27px; }
+  .where .place { font-size: 17px; letter-spacing: 0.1em; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
