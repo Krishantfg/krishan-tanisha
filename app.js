@@ -2,18 +2,12 @@
 // The body goes as text/plain so the browser makes a simple request (no CORS preflight).
 (function () {
   var ENDPOINT = window.RSVP_ENDPOINT || '/api/rsvp';
-  var MAX_FILES = 6;
-  var MAX_BYTES = 8 * 1024 * 1024;
 
   var form = document.getElementById('rsvp');
   var more = document.getElementById('more');
   var send = document.getElementById('send');
   var error = document.getElementById('error');
   var choice = document.getElementById('coming');
-  var filesInput = document.getElementById('files');
-  var uploadText = document.getElementById('upload-text');
-  var uploadSub = document.getElementById('upload-sub');
-  var picked = [];
   var busy = false;
 
   function value(name) {
@@ -31,7 +25,7 @@
     line.textContent = message;
     line.hidden = !message;
     var el = id === 'coming' ? choice : document.getElementById(id);
-    if (id !== 'files') el.classList.toggle('bad', !!message);
+    el.classList.toggle('bad', !!message);
     return !message;
   }
 
@@ -103,42 +97,6 @@
     });
   });
 
-  filesInput.addEventListener('change', function () {
-    error.hidden = true;
-    var list = Array.prototype.slice.call(filesInput.files);
-    var problem = '';
-    if (list.length > MAX_FILES) {
-      problem = 'Up to ' + MAX_FILES + ' files, please.';
-      list = list.slice(0, MAX_FILES);
-    }
-    var tooBig = list.filter(function (f) { return f.size > MAX_BYTES; });
-    if (tooBig.length) {
-      problem = tooBig[0].name + ' is over 8 MB. Try a screenshot.';
-      list = list.filter(function (f) { return f.size <= MAX_BYTES; });
-    }
-    picked = list;
-    if (picked.length) {
-      uploadText.textContent = picked.map(function (f) { return f.name; }).join(', ');
-      uploadSub.textContent = 'Tap to change';
-    } else {
-      uploadText.textContent = 'Add tickets';
-      uploadSub.textContent = 'PDF or photo';
-    }
-    mark('files', problem);
-  });
-
-  function readFile(file) {
-    return new Promise(function (resolve, reject) {
-      var reader = new FileReader();
-      reader.onload = function () {
-        var result = String(reader.result);
-        resolve({ name: file.name, type: file.type || 'application/octet-stream', data: result.slice(result.indexOf(',') + 1) });
-      };
-      reader.onerror = function () { reject(reader.error); };
-      reader.readAsDataURL(file);
-    });
-  }
-
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     if (busy) return;
@@ -172,15 +130,11 @@
     send.disabled = true;
     send.textContent = 'Sending';
 
-    Promise.all(yes ? picked.map(readFile) : [])
-      .then(function (files) {
-        payload.files = files;
-        return fetch(ENDPOINT, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify(payload)
-        });
-      })
+    fetch(ENDPOINT, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify(payload)
+    })
       .then(function (res) {
         if (!res.ok) throw new Error('HTTP ' + res.status);
         return res.json();
