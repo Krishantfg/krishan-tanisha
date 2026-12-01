@@ -58,11 +58,14 @@
 
     <div id="more" hidden>
       <section class="card">
-        <div class="field">
-          <label for="guests">Who is coming with you?</label>
-          <input id="guests" name="guests" type="text" maxlength="300" placeholder="Names, if anyone">
-        </div>
-        <p class="note travel">Tiru is at least a 4-hour drive from the nearest airport. Arrive on the 8th to enjoy both days in full. We will take care of your stay.</p>
+        <fieldset class="field">
+          <legend>Do you need a plus one?</legend>
+          <div class="choice" id="guests">
+            <label><input type="radio" name="guests" value="Yes"><span>Yes</span></label>
+            <label><input type="radio" name="guests" value="No"><span>No</span></label>
+          </div>
+        </fieldset>
+        <p class="note travel">Chennai is the nearest airport, at least a 4-hour drive from Tiru. We suggest arriving on the 8th. We will take care of your stay.</p>
         <div class="row">
           <div class="field">
             <label for="arrive">Arriving</label>
